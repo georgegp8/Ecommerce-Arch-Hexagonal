@@ -65,7 +65,7 @@ public class CreateEnvioCommandHandler(
         await _uow.Envios.Add(entity);
         await _uow.Complete();
 
-        _ = EnviarEmailNotificacionAsync(entity.Id, request, datosEnvio.Email, datosEnvio.Nombres);
+        await EnviarEmailNotificacionAsync(entity.Id, request, datosEnvio.Email, datosEnvio.Nombres);
 
         return ApiResponse<EnvioResponseDto>.Created(new EnvioResponseDto
         {
