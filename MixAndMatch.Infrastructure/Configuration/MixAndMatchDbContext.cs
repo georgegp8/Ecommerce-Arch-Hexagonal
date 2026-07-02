@@ -557,16 +557,25 @@ public partial class MixAndMatchDbContext : DbContext
             entity.HasIndex(e => new { e.PrendaId, e.UsuarioId }, "resenia_prenda_id_usuario_id_key").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.PrendaId).HasColumnName("prenda_id");
+            entity.Property(e => e.UsuarioId).HasColumnName("usuario_id");
             entity.Property(e => e.Calificacion).HasColumnName("calificacion");
             entity.Property(e => e.Comentario).HasColumnName("comentario");
+            entity.Property(e => e.Estado)
+                .HasMaxLength(50)
+                .HasConversion<string>()
+                .HasColumnName("estado");
+            entity.Property(e => e.ModeradoPorId).HasColumnName("moderado_por_id");
+            entity.Property(e => e.ModeradoEn)
+                .HasColumnType("timestamp with time zone")
+                .HasColumnName("moderado_en");
+            entity.Property(e => e.MotivoRechazo).HasColumnName("motivo_rechazo");
             entity.Property(e => e.CreatedAt)
                 .HasColumnType("timestamp with time zone")
                 .HasColumnName("created_at");
-            entity.Property(e => e.PrendaId).HasColumnName("prenda_id");
             entity.Property(e => e.UpdatedAt)
                 .HasColumnType("timestamp with time zone")
                 .HasColumnName("updated_at");
-            entity.Property(e => e.UsuarioId).HasColumnName("usuario_id");
 
             entity.HasOne(d => d.Prenda).WithMany(p => p.Resenia)
                 .HasForeignKey(d => d.PrendaId)
@@ -577,6 +586,11 @@ public partial class MixAndMatchDbContext : DbContext
                 .HasForeignKey(d => d.UsuarioId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("resenia_usuario_id_fkey");
+
+            entity.HasOne(d => d.ModeradoPor).WithMany()
+                .HasForeignKey(d => d.ModeradoPorId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("resenia_moderado_por_id_fkey");
         });
 
         modelBuilder.Entity<Talla>(entity =>
