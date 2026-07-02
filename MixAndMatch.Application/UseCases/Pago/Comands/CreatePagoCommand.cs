@@ -1,7 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 using MediatR;
 using MixAndMatch.Application.Common;
-using MixAndMatch.Application.Services;
 using MixAndMatch.Domain.Common;
 using MixAndMatch.Domain.DTOs.MetodoPago;
 using MixAndMatch.Domain.Ports.IRepositories;
@@ -18,7 +17,7 @@ public class CreatePagoCommand : IRequest<ApiResponse<PagoResponseDto>>
     public long SolicitanteId { get; set; }
 }
 
-public class CreatePagoCommandHandler(IUnitOfWork _uow, IConfirmacionPagoService _confirmacion)
+public class CreatePagoCommandHandler(IUnitOfWork _uow, IMediator _mediator)
     : IRequestHandler<CreatePagoCommand, ApiResponse<PagoResponseDto>>
 {
     private const string MetodoAutoConfirmable = "TARJETA_CREDITO";
@@ -59,7 +58,7 @@ public class CreatePagoCommandHandler(IUnitOfWork _uow, IConfirmacionPagoService
         // PayPal/Yape/MercadoPago quedan PENDIENTE hasta que su webhook confirme el pago.
         if (string.Equals(metodo.TipoPago, MetodoAutoConfirmable, StringComparison.OrdinalIgnoreCase))
         {
-            var confirmado = await _confirmacion.ConfirmarAsync(entity.Id, cancellationToken);
+            var confirmado = await _mediator.Send(new ConfirmarPagoCommand { PagoId = entity.Id }, cancellationToken);
             if (confirmado.Success)
                 return confirmado;
         }
