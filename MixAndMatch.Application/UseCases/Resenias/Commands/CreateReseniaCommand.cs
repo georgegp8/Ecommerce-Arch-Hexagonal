@@ -52,16 +52,16 @@ public class CreateReseniaCommandHandler(IUnitOfWork _uow)
 
     private static ReseniaResponseDto MapToDto(ReseniaEntity entity) => new()
     {
-        Id = entity.Id,
-        PrendaId = entity.PrendaId,
-        UsuarioId = entity.UsuarioId,
-        Calificacion = entity.Calificacion,
-        Comentario = entity.Comentario,
-        Estado = entity.Estado,
+        Id            = entity.Id,
+        PrendaId      = entity.PrendaId,
+        UsuarioId     = entity.UsuarioId,
+        Calificacion  = entity.Calificacion,
+        Comentario    = entity.Comentario,
+        Estado        = entity.Estado.ToString(),
         ModeradoPorId = entity.ModeradoPorId,
-        ModeradoEn = entity.ModeradoEn,
+        ModeradoEn    = entity.ModeradoEn,
         MotivoRechazo = entity.MotivoRechazo,
-        CreatedAt = entity.CreatedAt,
-        UpdatedAt = entity.UpdatedAt
+        CreatedAt     = entity.CreatedAt,
+        UpdatedAt     = entity.UpdatedAt
     };
 }

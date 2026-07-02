@@ -1,5 +1,3 @@
-using MixAndMatch.Domain.Entities;
-
 namespace MixAndMatch.Domain.DTOs.Resenias;
 
 public class ReseniaResponseDto
@@ -8,13 +6,15 @@ public class ReseniaResponseDto
 
     public long PrendaId { get; set; }
 
+    public string? NombrePrenda { get; set; }
+
     public long UsuarioId { get; set; }
 
     public int Calificacion { get; set; }
 
     public string? Comentario { get; set; }
 
-    public EstadoResenia Estado { get; set; }
+    public string Estado { get; set; } = null!;
 
     public long? ModeradoPorId { get; set; }
 

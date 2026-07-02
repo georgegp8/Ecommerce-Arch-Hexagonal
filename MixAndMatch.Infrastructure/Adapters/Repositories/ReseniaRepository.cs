@@ -18,7 +18,7 @@ public class ReseniaRepository(MixAndMatchDbContext context)
     {
         return await _context.Resenia
             .AsNoTracking()
-            .Where(r => r.PrendaId == prendaId)
+            .Where(r => r.PrendaId == prendaId && r.Estado == EstadoResenia.APROBADA)
             .OrderByDescending(r => r.CreatedAt)
             .Select(r => new ReseniaByPrendaItemDto
             {
@@ -37,6 +37,7 @@ public class ReseniaRepository(MixAndMatchDbContext context)
         long? prendaId,
         long? usuarioId,
         int? calificacion,
+        EstadoResenia? estado,
         int page,
         int pageSize)
     {
@@ -51,7 +52,12 @@ public class ReseniaRepository(MixAndMatchDbContext context)
         if (calificacion.HasValue)
             query = query.Where(r => r.Calificacion == calificacion.Value);
 
-        query = query.OrderByDescending(r => r.CreatedAt);
+        if (estado.HasValue)
+            query = query.Where(r => r.Estado == estado.Value);
+
+        query = query
+            .Include(r => r.Prenda)
+            .OrderByDescending(r => r.CreatedAt);
 
         var totalCount = await query.CountAsync();
         var items = await query

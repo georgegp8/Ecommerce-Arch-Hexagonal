@@ -12,7 +12,7 @@ public class UpdateEstadoReseniaCommand : IRequest<ApiResponse<ReseniaResponseDt
 {
     [JsonIgnore]   // lo asigna el controller desde la ruta
     public long ReseniaId { get; set; }
-    public required EstadoResenia Estado { get; set; }
+    public required string Estado { get; set; }
 
     [JsonIgnore]   // lo asigna el controller desde el token
     public long ModeradoPorId { get; set; }
@@ -24,16 +24,19 @@ public class UpdateEstadoReseniaCommandHandler(IUnitOfWork _uow)
 {
     public async Task<ApiResponse<ReseniaResponseDto>> Handle(UpdateEstadoReseniaCommand request, CancellationToken cancellationToken)
     {
+        if (!Enum.TryParse<EstadoResenia>(request.Estado, ignoreCase: true, out var nuevoEstado))
+            return ApiResponse<ReseniaResponseDto>.Fail($"Estado inválido: {request.Estado}.", ErrorType.Validation);
+
         var entity = await _uow.Resenias.GetById(request.ReseniaId);
         if (entity is null)
         {
             return ApiResponse<ReseniaResponseDto>.Fail($"Resenia no encontrada para id {request.ReseniaId}.");
         }
 
-        entity.Estado = request.Estado;
+        entity.Estado = nuevoEstado;
         entity.ModeradoPorId = request.ModeradoPorId;
         entity.ModeradoEn = DateTime.UtcNow;
-        entity.MotivoRechazo = request.Estado == EstadoResenia.RECHAZADA
+        entity.MotivoRechazo = nuevoEstado == EstadoResenia.RECHAZADA
             ? request.MotivoRechazo?.Trim()
             : null;
         entity.UpdatedAt = DateTime.UtcNow;
@@ -48,7 +51,7 @@ public class UpdateEstadoReseniaCommandHandler(IUnitOfWork _uow)
             UsuarioId = entity.UsuarioId,
             Calificacion = entity.Calificacion,
             Comentario = entity.Comentario,
-            Estado = entity.Estado,
+            Estado = entity.Estado.ToString(),
             ModeradoPorId = entity.ModeradoPorId,
             ModeradoEn = entity.ModeradoEn,
             MotivoRechazo = entity.MotivoRechazo,

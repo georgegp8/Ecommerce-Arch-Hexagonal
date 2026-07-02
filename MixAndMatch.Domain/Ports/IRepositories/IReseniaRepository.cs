@@ -14,6 +14,7 @@ public interface IReseniaRepository : IGenericRepository<Resenia>
         long? prendaId,
         long? usuarioId,
         int? calificacion,
+        EstadoResenia? estado,
         int page,
         int pageSize);
 }

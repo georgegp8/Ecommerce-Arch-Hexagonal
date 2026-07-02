@@ -54,7 +54,7 @@ public class UpdateReseniaCommandHandler(IUnitOfWork _uow)
             UsuarioId = entity.UsuarioId,
             Calificacion = entity.Calificacion,
             Comentario = entity.Comentario,
-            Estado = entity.Estado,
+            Estado = entity.Estado.ToString(),
             ModeradoPorId = entity.ModeradoPorId,
             ModeradoEn = entity.ModeradoEn,
             MotivoRechazo = entity.MotivoRechazo,

@@ -29,7 +29,7 @@ public class ReseniasController(IMediator _mediator) : ApiControllerBase
     }
 
     [HttpGet("prenda/{prendaId}")]
-    [Authorize(Roles = $"{nameof(RolUsuario.ADMIN)},{nameof(RolUsuario.CLIENTE)}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetByPrenda(long prendaId)
     {
         return this.ToActionResult(await _mediator.Send(new GetByPrendaQuery { PrendaId = prendaId }));
