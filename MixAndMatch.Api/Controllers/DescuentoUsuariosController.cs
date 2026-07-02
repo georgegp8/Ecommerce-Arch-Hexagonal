@@ -15,13 +15,11 @@ public class DescuentoUsuariosController(IMediator _mediator) : ApiControllerBas
 {
     [HttpGet]
     [Authorize(Roles = $"{nameof(RolUsuario.CLIENTE)},{nameof(RolUsuario.ADMIN)}")]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
-        this.ToActionResult(await _mediator.Send(new GetAllDescuentoUsuariosQuery
-        {
-            Page = page,
-            PageSize = pageSize,
-            SolicitanteId = CurrentUser.Id
-        }));
+    public async Task<IActionResult> GetAll([FromQuery] GetAllDescuentoUsuariosQuery query)
+    {
+        query.SolicitanteId = CurrentUser.Id;
+        return this.ToActionResult(await _mediator.Send(query));
+    }
 
     [HttpGet("{id}")]
     [Authorize(Roles = $"{nameof(RolUsuario.CLIENTE)},{nameof(RolUsuario.ADMIN)}")]

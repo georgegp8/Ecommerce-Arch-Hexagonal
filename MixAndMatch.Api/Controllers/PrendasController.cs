@@ -15,8 +15,8 @@ namespace MixAndMatch.Api.Controllers;
 public class PrendasController(IMediator _mediator) : ApiControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
-        this.ToActionResult(await _mediator.Send(new GetAllPrendasQuery { Page = page, PageSize = pageSize }));
+    public async Task<IActionResult> GetAll([FromQuery] GetAllPrendasQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(long id) =>

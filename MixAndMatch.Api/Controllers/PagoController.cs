@@ -16,10 +16,8 @@ public class PagoController(IMediator _mediator) : ApiControllerBase
 {
     [HttpGet]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
-    {
-        return this.ToActionResult(await _mediator.Send(new GetAllPagosQuery { Page = page, PageSize = pageSize }));
-    }
+    public async Task<IActionResult> GetAll([FromQuery] GetAllPagosQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("{id}")]
     [Authorize(Roles = $"{nameof(RolUsuario.ADMIN)},{nameof(RolUsuario.CLIENTE)}")]

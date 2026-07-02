@@ -15,8 +15,8 @@ public class CarritoItemsController(IMediator _mediator) : ApiControllerBase
 {
     [HttpGet]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
-        this.ToActionResult(await _mediator.Send(new GetAllCarritoItemsQuery { Page = page, PageSize = pageSize }));
+    public async Task<IActionResult> GetAll([FromQuery] GetAllCarritoItemsQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("{id}")]
     [Authorize(Roles = nameof(RolUsuario.CLIENTE))]
@@ -64,28 +64,18 @@ public class CarritoItemsController(IMediator _mediator) : ApiControllerBase
 
     [HttpPost("agregar")]
     [Authorize(Roles = nameof(RolUsuario.CLIENTE))]
-    public async Task<IActionResult> AgregarOIncrementar([FromQuery] long carritoId, [FromQuery] long prendaId, [FromQuery] long tallaId)
+    public async Task<IActionResult> AgregarOIncrementar([FromQuery] AgregarOIncrementarCarritoItemCommand command)
     {
-        var command = new AgregarOIncrementarCarritoItemCommand
-        {
-            CarritoId = carritoId,
-            PrendaId = prendaId,
-            TallaId = tallaId,
-            SolicitanteId = CurrentUser.Id
-        };
+        command.SolicitanteId = CurrentUser.Id;
         return this.ToActionResult(await _mediator.Send(command));
     }
 
     [HttpPut("{id}/cantidad")]
     [Authorize(Roles = nameof(RolUsuario.CLIENTE))]
-    public async Task<IActionResult> ActualizarCantidad(long id, [FromQuery] int cantidad)
+    public async Task<IActionResult> ActualizarCantidad(long id, [FromQuery] ActualizarCantidadCarritoItemCommand command)
     {
-        var command = new ActualizarCantidadCarritoItemCommand
-        {
-            CarritoItemId = id,
-            Cantidad = cantidad,
-            SolicitanteId = CurrentUser.Id
-        };
+        command.CarritoItemId = id;
+        command.SolicitanteId = CurrentUser.Id;
         return this.ToActionResult(await _mediator.Send(command));
     }
 }

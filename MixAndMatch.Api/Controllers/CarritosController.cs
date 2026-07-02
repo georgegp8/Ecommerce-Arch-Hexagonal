@@ -15,8 +15,8 @@ public class CarritosController(IMediator _mediator) : ApiControllerBase
 {
     [HttpGet]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
-        this.ToActionResult(await _mediator.Send(new GetAllCarritosQuery { Page = page, PageSize = pageSize }));
+    public async Task<IActionResult> GetAll([FromQuery] GetAllCarritosQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("{id}")]
     [Authorize(Roles = nameof(RolUsuario.CLIENTE))]

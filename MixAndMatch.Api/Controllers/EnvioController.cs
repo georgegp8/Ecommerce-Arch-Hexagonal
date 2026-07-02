@@ -15,10 +15,8 @@ public class EnvioController(IMediator _mediator) : ApiControllerBase
 {
     [HttpGet]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
-    {
-        return this.ToActionResult(await _mediator.Send(new GetAllEnviosQuery { Page = page, PageSize = pageSize }));
-    }
+    public async Task<IActionResult> GetAll([FromQuery] GetAllEnviosQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("{id}")]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]

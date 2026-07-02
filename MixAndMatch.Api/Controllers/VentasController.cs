@@ -15,18 +15,8 @@ public class VentasController(IMediator _mediator) : ApiControllerBase
 {
     [HttpGet]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
-    public async Task<IActionResult> GetAll(
-        [FromQuery] string? nombreUsuario,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
-    {
-        return this.ToActionResult(await _mediator.Send(new GetAllVentasQuery
-        {
-            NombreUsuario = nombreUsuario,
-            Page = page,
-            PageSize = pageSize
-        }));
-    }
+    public async Task<IActionResult> GetAll([FromQuery] GetAllVentasQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("{id}")]
     [Authorize(Roles = $"{nameof(RolUsuario.ADMIN)},{nameof(RolUsuario.CLIENTE)}")]
@@ -95,8 +85,8 @@ public class VentasController(IMediator _mediator) : ApiControllerBase
 
     [HttpGet("por-periodo")]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
-    public async Task<IActionResult> GetPorPeriodo([FromQuery] string agrupacion = "diario") =>
-        this.ToActionResult(await _mediator.Send(new GetVentasPorPeriodoQuery { Agrupacion = agrupacion }));
+    public async Task<IActionResult> GetPorPeriodo([FromQuery] GetVentasPorPeriodoQuery query) =>
+        this.ToActionResult(await _mediator.Send(query));
 
     [HttpGet("por-genero")]
     [Authorize(Roles = nameof(RolUsuario.ADMIN))]
