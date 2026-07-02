@@ -35,13 +35,12 @@ public class UpdateReseniaCommandHandler(IUnitOfWork _uow)
             return ApiResponse<ReseniaResponseDto>.Fail("No tienes acceso a esta resenia.", ErrorType.Forbidden);
         }
 
-        if (entity.Estado != EstadoResenia.PENDIENTE)
-        {
-            return ApiResponse<ReseniaResponseDto>.Fail("Solo se pueden actualizar resenias en estado PENDIENTE.", ErrorType.Conflict);
-        }
-
         entity.Calificacion = request.Calificacion;
         entity.Comentario = request.Comentario;
+        entity.Estado = EstadoResenia.PENDIENTE;
+        entity.ModeradoPorId = null;
+        entity.ModeradoEn = null;
+        entity.MotivoRechazo = null;
         entity.UpdatedAt = DateTime.UtcNow;
 
         await _uow.Resenias.Update(entity);
