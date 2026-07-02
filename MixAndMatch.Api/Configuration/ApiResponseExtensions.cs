@@ -4,6 +4,8 @@ using MixAndMatch.Application.Common;
 
 namespace MixAndMatch.Api.Configuration;
 
+// Traduce ApiResponse<T> / ApiPaginationResponse<T> al IActionResult HTTP correspondiente,
+// manteniendo la capa Application libre de dependencias HTTP.
 public static class ApiResponseExtensions
 {
     public static IActionResult ToActionResult<T>(this ControllerBase controller, ApiResponse<T> response)
