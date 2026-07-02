@@ -4,7 +4,7 @@ using MixAndMatch.Domain.DTOs.Chat;
 using MixAndMatch.Domain.Entities;
 using MixAndMatch.Infrastructure.Configuration;
 
-namespace MixAndMatch.Infrastructure.Adapters.Tools;
+namespace MixAndMatch.Infrastructure.Tools;
 
 public class ConocimientoBaseTool(MixAndMatchDbContext context)
 {

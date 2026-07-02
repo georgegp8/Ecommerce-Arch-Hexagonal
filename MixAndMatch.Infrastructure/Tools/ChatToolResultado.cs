@@ -1,6 +1,6 @@
 using MixAndMatch.Domain.DTOs.Chat;
 
-namespace MixAndMatch.Infrastructure.Adapters.Tools;
+namespace MixAndMatch.Infrastructure.Tools;
 
 public class ChatToolResultado
 {

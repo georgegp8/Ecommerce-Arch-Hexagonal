@@ -4,7 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using MixAndMatch.Domain.DTOs.Chat;
 using MixAndMatch.Domain.Ports.IServices;
-using MixAndMatch.Infrastructure.Adapters.Tools;
+using MixAndMatch.Infrastructure.Tools;
 using MixAndMatch.Infrastructure.Configuration;
 
 namespace MixAndMatch.Infrastructure.Adapters.Services;

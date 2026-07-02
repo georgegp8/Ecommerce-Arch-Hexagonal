@@ -9,7 +9,7 @@ using MixAndMatch.Domain.Ports.IRepositories;
 using MixAndMatch.Domain.Ports.IServices;
 using MixAndMatch.Infrastructure.Adapters;
 using MixAndMatch.Infrastructure.Adapters.Services;
-using MixAndMatch.Infrastructure.Adapters.Tools;
+using MixAndMatch.Infrastructure.Tools;
 using MixAndMatch.Infrastructure.Middlewares;
 using StackExchange.Redis;
 
