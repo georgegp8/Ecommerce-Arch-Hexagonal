@@ -7,10 +7,7 @@ public class UploadPrendaImagenCommandValidator : AbstractValidator<UploadPrenda
 {
     public UploadPrendaImagenCommandValidator()
     {
-        RuleFor(x => x.Contenido)
+        RuleFor(x => x.Archivo)
             .NotNull().WithMessage("El archivo es requerido.");
-
-        RuleFor(x => x.NombreArchivo)
-            .NotEmpty().WithMessage("El nombre del archivo es requerido.");
     }
 }
