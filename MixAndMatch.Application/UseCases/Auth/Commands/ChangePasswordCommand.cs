@@ -8,35 +8,41 @@ namespace MixAndMatch.Application.UseCases.Auth.Commands;
 
 public class ChangePasswordCommand : IRequest<ApiResponse<bool>>
 {
-    [JsonIgnore]   // lo asigna el controller desde el token, nunca el body
+    [JsonIgnore]
     public long UsuarioId { get; set; }
-    public required string ContraseniaActual { get; set; }
+
+    public required string Codigo { get; set; }
     public required string ContraseniaNueva { get; set; }
 }
 
-public class ChangePasswordCommandHandler(IUnitOfWork _uow, IPasswordService _passwordService)
+public class ChangePasswordCommandHandler(IUnitOfWork _uow, IRedisCacheService _cache, IPasswordService _passwordService)
     : IRequestHandler<ChangePasswordCommand, ApiResponse<bool>>
 {
     public async Task<ApiResponse<bool>> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
-        var entity = await _uow.Usuarios.GetById(request.UsuarioId);
+        var usuario = await _uow.Usuarios.GetById(request.UsuarioId);
 
-        if (entity is null)
-            return ApiResponse<bool>.Fail($"Usuario no encontrado para id {request.UsuarioId}.", ErrorType.NotFound);
+        if (usuario is null)
+            return ApiResponse<bool>.Fail("Usuario no encontrado.", ErrorType.NotFound);
 
-        if (string.IsNullOrEmpty(entity.Contrasenia))
+        if (string.IsNullOrEmpty(usuario.Contrasenia))
             return ApiResponse<bool>.Fail(
                 "Tu cuenta inicia sesión con Google y no tiene contraseña local.", ErrorType.Validation);
 
-        if (!_passwordService.Verify(request.ContraseniaActual, entity.Contrasenia))
-            return ApiResponse<bool>.Fail("La contraseña actual es incorrecta.", ErrorType.Validation);
+        var key = $"otp:cambio-password:{request.UsuarioId}";
+        var guardado = await _cache.GetAsync(key);
 
-        entity.Contrasenia = _passwordService.Hash(request.ContraseniaNueva);
-        entity.UpdatedAt   = DateTime.UtcNow;
+        if (guardado is null || guardado != request.Codigo)
+            return ApiResponse<bool>.Fail("El código es inválido o ya expiró.", ErrorType.Validation);
 
-        await _uow.Usuarios.Update(entity);
+        await _cache.DeleteAsync(key);
+
+        usuario.Contrasenia = _passwordService.Hash(request.ContraseniaNueva);
+        usuario.UpdatedAt   = DateTime.UtcNow;
+
+        await _uow.Usuarios.Update(usuario);
         await _uow.Complete();
 
-        return ApiResponse<bool>.Ok(true);
+        return ApiResponse<bool>.Ok(true, "Contraseña actualizada correctamente.");
     }
 }

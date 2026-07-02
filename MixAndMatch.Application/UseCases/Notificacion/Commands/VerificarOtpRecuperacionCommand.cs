@@ -14,7 +14,7 @@ public class VerificarOtpRecuperacionCommand : IRequest<ApiResponse<bool>>
 
 public class VerificarOtpRecuperacionCommandHandler(
     IUnitOfWork _uow,
-    ICacheService _cache,
+    IRedisCacheService _cache,
     IPasswordService _passwordService)
     : IRequestHandler<VerificarOtpRecuperacionCommand, ApiResponse<bool>>
 {

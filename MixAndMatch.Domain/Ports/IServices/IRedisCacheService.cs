@@ -1,6 +1,6 @@
 namespace MixAndMatch.Domain.Ports.IServices;
 
-public interface ICacheService
+public interface IRedisCacheService
 {
     Task SetAsync(string key, string value, TimeSpan expiration);
     Task<string?> GetAsync(string key);

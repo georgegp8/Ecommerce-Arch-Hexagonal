@@ -3,7 +3,7 @@ using StackExchange.Redis;
 
 namespace MixAndMatch.Infrastructure.Adapters.Services;
 
-public class RedisCacheService(IConnectionMultiplexer _redis) : ICacheService
+public class RedisCacheService(IConnectionMultiplexer _redis) : IRedisCacheService
 {
     private readonly IDatabase _db = _redis.GetDatabase();
 

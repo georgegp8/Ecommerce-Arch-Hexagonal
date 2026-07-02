@@ -12,7 +12,7 @@ public class SendRecuperacionContraseniaCommand : IRequest<ApiResponse<bool>>
 
 public class SendRecuperacionContraseniaCommandHandler(
     IUnitOfWork _uow,
-    ICacheService _cache,
+    IRedisCacheService _cache,
     IEmailService _emailService,
     IEmailTemplateService _templates)
     : IRequestHandler<SendRecuperacionContraseniaCommand, ApiResponse<bool>>

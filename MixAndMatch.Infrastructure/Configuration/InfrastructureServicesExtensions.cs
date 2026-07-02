@@ -72,7 +72,7 @@ public static class InfrastructureServicesExtensions
         // Redis
         services.AddSingleton<IConnectionMultiplexer>(_ =>
             ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
-        services.AddScoped<ICacheService, RedisCacheService>();
+        services.AddScoped<IRedisCacheService, RedisCacheService>();
 
         // Cloudflare R2
         services.Configure<R2Settings>(configuration.GetSection(R2Settings.SectionName));
