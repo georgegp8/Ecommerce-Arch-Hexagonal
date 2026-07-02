@@ -32,6 +32,14 @@ public class AuthController(IMediator _mediator) : ApiControllerBase
         return this.ToActionResult(await _mediator.Send(new LoginGoogleQuery { IdToken = idToken }));
     }
 
+    [HttpPost("solicitar-otp-cambio-password")]
+    [Authorize]
+    public async Task<IActionResult> SolicitarOtpCambioPassword()
+    {
+        return this.ToActionResult(await _mediator.Send(
+            new SolicitarOtpCambioPasswordCommand { UsuarioId = CurrentUser.Id }));
+    }
+
     [HttpPost("change-password")]
     [Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand command)
