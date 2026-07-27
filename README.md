@@ -1,6 +1,131 @@
-# Mix&Match — API REST de E-commerce de Ropa
+# Mix&Match — E-commerce Hexagonal (.NET 9)
 
-API REST para una tienda de ropa en línea, desarrollada con **.NET 9** aplicando **Arquitectura Hexagonal** (Ports & Adapters) y el patrón **CQRS** mediante **MediatR**.
+API REST de comercio electrónico de ropa construida con **Arquitectura Hexagonal** (Ports & Adapters), **Clean Architecture** y **CQRS** (MediatR) sobre **.NET 9**.
+
+> Repositorio: [georgegp8/Ecommerce-Arch-Hexagonal](https://github.com/georgegp8/Ecommerce-Arch-Hexagonal)
+
+---
+
+## Descripción
+
+Backend de tienda online (Mix&Match) orientado a catálogo, carrito, ventas, pagos, envíos, descuentos, reseñas y notificaciones. El dominio queda aislado de detalles de infraestructura mediante puertos y adaptadores.
+
+---
+
+## Stack
+
+| Tecnología | Uso |
+|---|---|
+| .NET 9 / ASP.NET Core | API HTTP |
+| Entity Framework Core + PostgreSQL | Persistencia |
+| MediatR + FluentValidation | CQRS y validación |
+| JWT (RSA) + BCrypt | Autenticación |
+| Redis | Caché |
+| SMTP / MercadoPago · PayPal | Emails y pagos |
+| Docker Compose | PostgreSQL + Redis |
+| Swagger | Documentación |
+
+---
+
+## Arquitectura
+
+```
+MixAndMatch.sln
+├── MixAndMatch.Domain/           # Entidades, Value Objects, Ports
+├── MixAndMatch.Application/      # Commands, Queries, Handlers, DTOs
+├── MixAndMatch.Infrastructure/   # EF Core, Redis, SMTP, pagos (Adapters)
+└── MixAndMatch.Api/              # Controllers, Program.cs, Swagger
+```
+
+**Dependencias:** `Api → Infrastructure → Application → Domain`  
+El Domain no depende de capas externas.
+
+---
+
+## Módulos
+
+| Módulo | Alcance |
+|---|---|
+| Identity | Registro, login JWT, Google, recuperación de contraseña |
+| Catalog | Prendas, categorías, marcas, tallas, imágenes |
+| Cart | Carrito por usuario |
+| Orders | Ventas y ciclo de pedido |
+| Payment | Pasarelas (MercadoPago / PayPal) |
+| Shipping | Envíos y tracking |
+| Discounts | Descuentos y códigos promocionales |
+| Reviews | Reseñas y moderación |
+| Notifications | Emails transaccionales |
+
+---
+
+## Inicio rápido
+
+### Requisitos
+
+- [.NET 9 SDK](https://dotnet.microsoft.com/download)
+- [Docker](https://www.docker.com/) + Docker Compose
+
+### Clonar
+
+```bash
+git clone https://github.com/georgegp8/Ecommerce-Arch-Hexagonal.git
+cd Ecommerce-Arch-Hexagonal
+```
+
+### Infraestructura local
+
+```bash
+docker compose up -d
+```
+
+Servicios:
+
+- PostgreSQL → `localhost:5435`
+- Redis → `localhost:6380`
+
+### Configuración
+
+Copia `.env.example` si aplica y configura `MixAndMatch.Api/appsettings.Development.json` (no se versiona):
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5435;Database=mixandmatch;Username=postgres;Password=postgres"
+  }
+}
+```
+
+### Migraciones y arranque
+
+```bash
+dotnet ef database update --project MixAndMatch.Infrastructure --startup-project MixAndMatch.Api
+dotnet run --project MixAndMatch.Api
+```
+
+Swagger: `http://localhost:5221`
+
+---
+
+## Ramas principales
+
+| Rama | Tema |
+|---|---|
+| `main` | Integración estable |
+| `feat/auth` | Autenticación e identidad |
+| `feat/catalogo` | Catálogo de prendas |
+| `feat/carrito-venta` | Carrito y ventas |
+| `feat/descuentos` | Descuentos y promos |
+| `feat/envios` | Envíos |
+| `feat/notification` | Notificaciones |
+| `feat/resenias-busqueda` | Reseñas y búsqueda |
+
+---
+
+## Documentación adicional
+
+- `docs/` — contratos y flujos por módulo (auth, prendas, carrito, ventas, pago, envío, admin…)
+- `HEXAGONAL_CSHARP.md` — guía de arquitectura
+- `GUIA_NUEVO_MODULO.md` / `ESTANDAR_MODULOS.md` — convenciones de implementación
 
 ---
 
@@ -10,177 +135,13 @@ API REST para una tienda de ropa en línea, desarrollada con **.NET 9** aplicand
 |----|---------------------|
 | 1 | Cama Quea, Luz Clarita |
 | 2 | Estrada Perez, Alexander Willian |
-| 3 | Guerra Pacheco, Geoge Miky |
+| 3 | Guerra Pacheco, George Miky |
 | 4 | Huillca Pumachara, Yhon Italo |
 | 5 | Quispe Quispe, Diego Zahid |
 | 6 | Yucra Quispe, Angel Sebastian |
 
 ---
 
-## Tecnologías
+## Licencia
 
-| Tecnología                         | Uso |
-|------------------------------------|-----|
-| .NET 9                             | Framework principal |
-| ASP.NET Core Web API               | Capa de presentación HTTP |
-| Entity Framework Core + PostgreSQL | Persistencia de datos |
-| MediatR                            | CQRS — Commands y Queries |
-| FluentValidation                   | Validación de requests |
-| JWT + RSA                          | Autenticación y autorización |
-| BCrypt.Net                         | Hash de contraseñas |
-| SMTP Gmail                         | Envío de correos transaccionales |
-| MercadoPago / Stripe / PayPal      | Pasarela de pagos (por definir) |
-| Redis (Docker)                     | Caché distribuido en contenedor |
-| Swashbuckle                        | Documentación Swagger |
-
----
-
-## Arquitectura
-
-El proyecto sigue la **Arquitectura Hexagonal (Ports & Adapters)**, organizada en 4 proyectos dentro de una sola solución:
-
-```
-MixAndMatch.sln
-├── src/
-│   ├── MixAndMatch.Domain/           ← Entidades, ValueObjects, Interfaces (Ports)
-│   ├── MixAndMatch.Application/      ← Commands, Queries, Handlers, DTOs
-│   ├── MixAndMatch.Infrastructure/   ← Repositorios EF Core, Servicios externos (Adapters)
-│   └── MixAndMatch.Api/              ← Controllers, Program.cs, configuración
-└── tests/
-```
-
-**Regla de dependencias:**
-```
-Api → Infrastructure → Application → Domain
-```
-
-Domain no conoce ninguna capa externa. Infrastructure implementa los contratos que Domain define.
-
----
-
-## Módulos
-
-| Módulo | Descripción |
-|--------|-------------|
-| **Identity** | Registro, login con JWT, autenticación con Google, recuperación de contraseña |
-| **Catalog** | Prendas, categorías, marcas, proveedores, tallas, imágenes |
-| **Cart** | Carrito de compras por usuario |
-| **Orders** | Ciclo de vida de ventas y pedidos |
-| **Payment** | Métodos de pago y procesamiento (MercadoPago / Stripe / PayPal) |
-| **Shipping** | Envíos, tracking y datos de destinatario |
-| **Discounts** | Descuentos por prenda, categoría y códigos promocionales |
-| **Reviews** | Resenias y calificaciones de prendas con moderacion |
-| **Notifications** | Envío de emails transaccionales (bienvenida, confirmación, tracking, reset) |
-
----
-
-## Requisitos previos
-
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
-- [Docker](https://www.docker.com/) y Docker Compose
-- PostgreSQL no hace falta instalarlo localmente si usas `docker compose`
-
----
-
-## Configuración
-
-1. Clonar el repositorio:
-
-```bash
-git clone <url-del-repo>
-cd MixAndMatch
-```
-
-2. Levantar la base de datos y Redis con Docker Compose:
-
-```bash
-docker compose up -d
-```
-
-3. Configurar `appsettings.Development.json` en `MixAndMatch.Api/`:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5435;Database=mixandmatch;Username=postgres;Password=postgres"
-  },
-  "AllowedHosts": "*"
-}
-```
-
-4. Aplicar migraciones:
-
-```bash
-dotnet ef database update --project MixAndMatch.Infrastructure --startup-project MixAndMatch.Api
-```
-
-5. Ejecutar:
-
-```bash
-dotnet run --project MixAndMatch.Api
-```
-
-6. Acceder a Swagger:
-
-```
-http://localhost:5221
-```
-
-### Docker Compose
-
-El archivo `docker-compose.yml` levanta estos servicios:
-
-- PostgreSQL en `localhost:5435`
-- Redis en `localhost:6380`
-
-El script de inicialización de PostgreSQL vive en `docker/postgres/init.sql` y se monta automáticamente en el contenedor.
-
-Para revisar el estado de los contenedores:
-
-```bash
-docker compose ps
-```
-
-Para ver logs:
-
-```bash
-docker compose logs -f
-```
-
----
-
-## Estructura de carpetas por capa
-
-### Domain
-```
-Entities/        ← todas las entidades del sistema
-ValueObjects/    ← objetos de valor con igualdad estructural
-Ports/
-    Repositories/    ← interfaces de repositorios (ports de persistencia)
-    Services/        ← interfaces de servicios externos (ports: email, pago, storage)
-Common/          ← Entity, AggregateRoot, ValueObject, IRepository, PageResult
-```
-
-### Application
-```
-UsesCases/
-    Commands/        ← un directorio por comando (Command + Handler)
-    Queries/         ← un directorio por query (Query + Handler)
-Common/          ← IUnitOfWork, PageResponseDto, Pipeline Behaviors
-```
-
-### Infrastructure
-```
-Adapters/
-  Repositories/  ← implementaciones EF Core de los repositorios
-  Services/      ← implementaciones de servicios externos (SMTP Gmail, pasarela de pagos, BCrypt...)
-Configurations/ Registro de servicios
-Middleware/    ← manejo global de errores, rate limiting, headers de seguridad
-Common/
-  Caching/       ← servicio de Redis
-```
-
-### Api
-```
-Controllers/     ← todos los controllers de todos los módulos
-```
+Uso académico / del equipo del proyecto. Consulta a los mantenedores antes de redistribuir.
